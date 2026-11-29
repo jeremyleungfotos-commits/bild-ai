@@ -1,0 +1,1 @@
+{"version":1,"model":"generator-b7880c365d4d57dd.onnx","bytes":22776248,"sha256":"b7880c365d4d57dd79a3d0d512aa46b9f438d088268dafc6d8a93a032b9be6eb","step":10000,"resolution":120,"latent":96,"classes":["cat","black-white"],"candidates":{"very-low":1,"low":2,"balanced":3,"high":5,"extreme":8,"portrait":1}}

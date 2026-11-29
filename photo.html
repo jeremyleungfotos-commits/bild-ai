@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fotostudio | Bild AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./photo-simple.css?v=free-prompt">
+  <style>
+    #photo-form .setting + .setting { margin-top: .95rem; }
+    #photo-form select, #photo-prompt, #photo-access-code { width: 100%; }
+    #photo-prompt { min-height: 5rem; padding: .7rem; border: 1px solid var(--border); border-radius: 7px; resize: vertical; font: inherit; color: inherit; background: var(--sheet); }
+    .photo-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .photo-canvas { display: block; width: min(100%, 360px); height: auto; margin: auto; }
+    .photo-preview .mat { padding: clamp(1rem, 4vw, 3rem); }
+    .photo-preview { min-width: 0; }
+  </style>
+  <script type="module" src="./photo.mjs?v=subject-modes"></script>
+</head>
+<body>
+  <header class="topbar"><div class="frame topbar-inner">
+    <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Bild AI</span>
+    <a href="./">Skizzenstudio</a>
+  </div></header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Fotostudio<span class="heading-point" aria-hidden="true">.</span></h1>
+      <p>Erzeuge Bilder mit Jeremys KI, Prism oder beiden zusammen.</p>
+    </div>
+    <div class="studio">
+      <section class="settings" aria-label="Einstellungen">
+        <form id="photo-form">
+          <fieldset id="photo-settings">
+            <legend class="visually-hidden">Bildeinstellungen</legend>
+            <div class="setting">
+              <label for="photo-engine" class="setting-label">Bild-KI</label>
+              <select id="photo-engine">
+                <option value="local">Jeremys KI · lokal</option>
+                <option value="prism">Prism · freie Bild-KI</option>
+                <option value="fusion">Fusion · Jeremys KI + Prism</option>
+              </select>
+              <p id="photo-online-info" class="hint" hidden></p>
+            </div>
+            <div class="setting" id="photo-prompt-setting" hidden>
+              <label for="photo-prompt" class="setting-label">Prompt</label>
+              <textarea id="photo-prompt" name="prompt" maxlength="2000" disabled></textarea>
+            </div>
+            <div class="setting" id="photo-online-access" hidden>
+              <label for="photo-access-code" class="setting-label">Studio-Zugangscode</label>
+              <input id="photo-access-code" type="password" name="accessCode" maxlength="256" disabled>
+            </div>
+            <div class="setting" id="photo-prism-language-setting" hidden>
+              <label for="photo-prism-language" class="setting-label">Prompt-Sprache</label>
+              <select id="photo-prism-language" name="language" disabled>
+                <option value="de">Deutsch</option>
+                <option value="en">Englisch</option>
+              </select>
+            </div>
+            <div class="setting" id="photo-subject-setting">
+              <label for="photo-subject" class="setting-label">Motiv</label>
+              <select id="photo-subject" name="subject">
+                <optgroup label="Tiere">
+                  <option value="cat" selected>Katze</option><option value="dog">Hund</option>
+                </optgroup>
+                <option value="car">Auto</option>
+                <option value="landscape">Landschaft</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label for="photo-quality" class="setting-label">Bildqualität</label>
+              <select id="photo-quality" name="mode" aria-describedby="photo-quality-help">
+                <option value="very-low">Sehr grob</option>
+                <option value="low">Grob</option>
+                <option value="balanced">Mittel</option>
+                <option value="high">Gut</option>
+                <option value="extreme" selected>Sehr gut</option>
+                <option value="portrait">Porträtmodell · Katze oder Hund</option>
+              </select>
+              <select id="photo-online-quality" name="onlineQuality" aria-label="Bildqualität online" hidden disabled>
+                <option value="low">Schnell</option>
+                <option value="medium" selected>Mittel</option>
+                <option value="high">Hoch</option>
+              </select>
+              <p class="hint" id="photo-quality-help">Bei Porträts bestimmt die Stufe die Bilddetails, bei Szenen die Anzahl Verfeinerungsschritte.</p>
+            </div>
+            <div class="setting photo-settings-grid">
+              <div><label for="photo-format" class="setting-label">Format</label>
+                <select id="photo-format" name="format"><option value="square">Quadratisch</option><option value="wide">Breitbild</option></select></div>
+              <div id="photo-tone-setting"><label for="photo-tone" class="setting-label">Farbton</label>
+                <select id="photo-tone" name="tone"><option value="natural">Natürlich</option><option value="warm">Warm</option><option value="cool">Kühl</option><option value="mono">Schwarz-Weiss</option></select></div>
+            </div>
+          </fieldset>
+          <div class="setting" id="photo-seed-setting">
+            <label for="photo-seed" class="setting-label">Seed</label>
+            <div class="seed-row">
+              <input id="photo-seed" name="seed" type="number" min="0" max="4294967295" required>
+              <button id="photo-random" class="secondary" type="button">Würfeln</button>
+            </div>
+          </div>
+          <div class="action">
+            <button id="photo-generate" class="generate" type="submit">Bild erzeugen</button>
+            <button id="photo-cancel" class="secondary" type="button" hidden>Abbrechen</button>
+          </div>
+          <div class="photo-progress" id="photo-progress" hidden>
+            <progress id="generation-progress" max="100" value="0" aria-label="Fortschritt"></progress>
+            <output id="generation-percent" aria-hidden="true">0 %</output>
+          </div>
+          <p id="photo-status" class="hint" role="status">Modellauflösung 120 × 120 px</p>
+          <p id="photo-prompt-note" class="hint" role="status" hidden></p>
+          <p id="photo-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="preview photo-preview" aria-labelledby="portrait-title">
+        <div class="preview-top"><h2 id="portrait-title">Vorschau</h2><span class="resolution" id="photo-size">120 × 120 px</span></div>
+        <div class="mat">
+          <canvas id="photo-live" class="photo-canvas" width="120" height="120" role="img" hidden></canvas>
+          <canvas id="photo-image" class="photo-canvas" width="120" height="120" role="img" hidden></canvas>
+          <p id="photo-empty" class="paper-message">Hier erscheint dein Bild.</p>
+        </div>
+        <div class="process-controls"><button id="process-toggle" class="secondary" type="button" aria-expanded="true" aria-controls="process-panel">Prozess ausblenden</button></div>
+        <div id="process-panel" class="process-panel">
+          <h3>Qualitätsstufen</h3>
+          <p id="process-description">Die Bilder erscheinen während der Generierung.</p>
+          <div id="process-frames" class="process-frames"></div>
+          <figure id="process-references" class="process-references" hidden>
+            <h3>Referenzvorschau</h3>
+            <div class="reference-spot"><img id="reference-grid" width="504" height="168" alt=""></div>
+            <figcaption id="reference-caption"></figcaption>
+            <a id="reference-credit">Bildnachweis</a>
+          </figure>
+        </div>
+        <div class="preview-bottom">
+          <span class="result-details" id="photo-details">PNG · 120 × 120 px</span>
+          <div class="photo-result-actions">
+            <button id="photo-upscale" class="secondary" type="button" disabled>Auf 720p hochskalieren</button>
+            <button id="photo-download" class="secondary" type="button" disabled>Speichern</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="process-source" aria-labelledby="process-code-title"><h2 id="process-code-title">Code der Berechnung</h2><p id="process-code-phase">Der Code erscheint beim Start.</p><pre id="process-code-block" hidden tabindex="0"><code id="process-code"></code></pre><a id="process-source-link" hidden target="_blank" rel="noopener">Worker-Datei öffnen</a></section>
+  </main>
+  <footer class="frame footer"><details><summary>Bildnachweise</summary>
+    <p><a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet Dataset</a> von Parkhi, Vedaldi, Zisserman und Jawahar. Referenzbilder zugeschnitten und verkleinert, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    <p><a href="https://storage.googleapis.com/openimages/web/index.html">Open Images</a> · <a href="./licenses/scene-data.html">Bildnachweise</a></p>
+    <p><a href="https://github.com/clovaai/stargan-v2#animal-faces-hq-dataset-afhq">AFHQ-Tierporträts</a> von NAVER Corporation (Choi et al., <em>StarGAN v2</em>, CVPR 2020). Referenzbilder zugeschnitten und verkleinert, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+  </details></footer>
+</body>
+</html>

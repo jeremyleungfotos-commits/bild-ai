@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Erstelle mit einem selbst trainierten Modell eine Skizze direkt in deinem Browser.">
+  <title>Skizzenstudio | Bild AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <span class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Bild AI</span>
+      <p class="runtime" id="runtime" data-state="checking" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span><span id="runtime-label">Modell wird geprüft</span>
+      </p>
+      <a href="./photo.html">Fotostudio</a>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="intro">
+      <h1>Skizzenstudio<span class="heading-point" aria-hidden="true">.</span></h1>
+      <p>Wähle ein Motiv und lass deinen Browser eine Skizze daraus berechnen.</p>
+    </div>
+
+    <div class="studio">
+      <section class="settings" aria-label="Einstellungen">
+        <form id="generation-form">
+          <fieldset id="settings-fields" disabled>
+            <fieldset class="setting">
+              <legend>Motiv</legend>
+              <div class="choices subjects">
+                <label class="choice">
+                  <input type="radio" name="subject" value="cat" checked>
+                  <span class="choice-tile">Katze</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="subject" value="house">
+                  <span class="choice-tile">Haus</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="subject" value="tree">
+                  <span class="choice-tile">Baum</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="setting">
+              <legend>Modus</legend>
+              <div class="choices modes">
+                <label class="choice">
+                  <input type="radio" name="mode" value="fast" checked>
+                  <span class="choice-tile">Schnell <small>8 Schritte</small></span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="mode" value="detailed">
+                  <span class="choice-tile">Detail <small>24 Schritte</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="setting">
+              <label class="setting-label" for="seed">Seed</label>
+              <div class="seed-row">
+                <input id="seed" name="seed" type="text" inputmode="numeric" pattern="[0-9]{1,10}"
+                  maxlength="10" autocomplete="off" spellcheck="false" required aria-describedby="seed-hint">
+                <button type="button" class="secondary" id="randomize">Würfeln</button>
+              </div>
+              <p class="hint" id="seed-hint">Mit demselben Seed und denselben Einstellungen kannst du die Skizze wiederholen.</p>
+            </div>
+          </fieldset>
+
+          <div class="action">
+            <button type="submit" class="generate" id="generate" disabled>Skizze erzeugen</button>
+            <button type="button" class="secondary" id="cancel" hidden>Abbrechen</button>
+          </div>
+          <div class="feedback" id="progress-box" hidden>
+            <label class="hint" id="progress-label" for="progress"></label>
+            <progress id="progress"></progress>
+          </div>
+          <p class="hint" id="notice" role="status" hidden></p>
+          <p class="error" id="error" role="alert" hidden></p>
+        </form>
+        <noscript><p class="error">Aktiviere JavaScript, um Skizzen zu berechnen.</p></noscript>
+      </section>
+
+      <section class="preview" id="preview" aria-labelledby="preview-title">
+        <div class="preview-top">
+          <h2 id="preview-title">Zeichenblatt</h2>
+          <span class="resolution">28 × 28 px</span>
+        </div>
+        <div class="mat">
+          <div class="paper">
+            <canvas id="drawing" width="28" height="28" role="img" hidden></canvas>
+            <p class="paper-message" id="paper-message">Hier erscheint deine Skizze.</p>
+          </div>
+        </div>
+        <div class="preview-bottom">
+          <p id="result-details" class="result-details">Modellauflösung 28 × 28 px</p>
+          <div class="export">
+            <label class="visually-hidden" for="export-size">PNG-Grösse</label>
+            <select id="export-size" disabled>
+              <option value="28">PNG · 28 × 28</option>
+              <option value="560">560 × 560 · skaliert</option>
+            </select>
+            <button type="button" class="secondary" id="download" disabled>Speichern</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="frame footer">
+    <p>Die Skizze wird auf deinem Gerät berechnet.</p>
+    <p>Trainingsdaten <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! von Google</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</p>
+    <p><a href="./licenses/onnxruntime-LICENSE.txt">ONNX Runtime-Lizenz</a></p>
+  </footer>
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("runtime").dataset.state = "error";
+      document.getElementById("runtime-label").textContent = "Lokaler Server nötig";
+      const error = document.getElementById("error");
+      error.textContent = "Öffne das Studio über einen lokalen Webserver. Die Anleitung steht in der README.";
+      error.hidden = false;
+    }
+  </script>
+</body>
+</html>

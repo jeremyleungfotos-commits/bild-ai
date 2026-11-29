@@ -1,0 +1,1 @@
+{"version":1,"resolution":120,"latent":96,"classes":["cat","dog"],"model":"generator-2b455c12d7dc2eb0.onnx","bytes":19287044,"sha256":"2b455c12d7dc2eb060ac6ccaadffa763b1c6f18d84b7846daeb16ed01007088c","step":16000}

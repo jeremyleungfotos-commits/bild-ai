@@ -1,6 +1,6 @@
 import { initialNoise } from "./seed-noise.mjs";
 import { readModel } from "./model-download.mjs";
-import { MODES, SCENE_CLASSES } from "./photo-prompt.mjs";
+import { MODES, SCENE_CLASSES } from "./photo-settings.mjs";
 
 const side = 60;
 const channels = 12;

@@ -9,14 +9,13 @@
   <link rel="stylesheet" href="./photo-simple.css?v=free-prompt">
   <style>
     #photo-form .setting + .setting { margin-top: .95rem; }
-    #photo-form select, #photo-prompt, #photo-access-code { width: 100%; }
-    #photo-prompt { min-height: 5rem; padding: .7rem; border: 1px solid var(--border); border-radius: 7px; resize: vertical; font: inherit; color: inherit; background: var(--sheet); }
+    #photo-form select { width: 100%; }
     .photo-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .photo-canvas { display: block; width: min(100%, 360px); height: auto; margin: auto; }
     .photo-preview .mat { padding: clamp(1rem, 4vw, 3rem); }
     .photo-preview { min-width: 0; }
   </style>
-  <script type="module" src="./photo.mjs?v=subject-modes"></script>
+  <script type="module" src="./photo.mjs?v=jeremy"></script>
 </head>
 <body>
   <header class="topbar"><div class="frame topbar-inner">
@@ -26,37 +25,13 @@
   <main class="frame">
     <div class="intro">
       <h1>Fotostudio<span class="heading-point" aria-hidden="true">.</span></h1>
-      <p>Erzeuge Bilder mit Jeremys KI, Prism oder beiden zusammen.</p>
+      <p>Erzeuge Bilder mit Jeremys KI direkt im Browser.</p>
     </div>
     <div class="studio">
       <section class="settings" aria-label="Einstellungen">
         <form id="photo-form">
           <fieldset id="photo-settings">
             <legend class="visually-hidden">Bildeinstellungen</legend>
-            <div class="setting">
-              <label for="photo-engine" class="setting-label">Bild-KI</label>
-              <select id="photo-engine">
-                <option value="local">Jeremys KI · lokal</option>
-                <option value="prism">Prism · freie Bild-KI</option>
-                <option value="fusion">Fusion · Jeremys KI + Prism</option>
-              </select>
-              <p id="photo-online-info" class="hint" hidden></p>
-            </div>
-            <div class="setting" id="photo-prompt-setting" hidden>
-              <label for="photo-prompt" class="setting-label">Prompt</label>
-              <textarea id="photo-prompt" name="prompt" maxlength="2000" disabled></textarea>
-            </div>
-            <div class="setting" id="photo-online-access" hidden>
-              <label for="photo-access-code" class="setting-label">Studio-Zugangscode</label>
-              <input id="photo-access-code" type="password" name="accessCode" maxlength="256" disabled>
-            </div>
-            <div class="setting" id="photo-prism-language-setting" hidden>
-              <label for="photo-prism-language" class="setting-label">Prompt-Sprache</label>
-              <select id="photo-prism-language" name="language" disabled>
-                <option value="de">Deutsch</option>
-                <option value="en">Englisch</option>
-              </select>
-            </div>
             <div class="setting" id="photo-subject-setting">
               <label for="photo-subject" class="setting-label">Motiv</label>
               <select id="photo-subject" name="subject">
@@ -76,11 +51,6 @@
                 <option value="high">Gut</option>
                 <option value="extreme" selected>Sehr gut</option>
                 <option value="portrait">Porträtmodell · Katze oder Hund</option>
-              </select>
-              <select id="photo-online-quality" name="onlineQuality" aria-label="Bildqualität online" hidden disabled>
-                <option value="low">Schnell</option>
-                <option value="medium" selected>Mittel</option>
-                <option value="high">Hoch</option>
               </select>
               <p class="hint" id="photo-quality-help">Bei Porträts bestimmt die Stufe die Bilddetails, bei Szenen die Anzahl Verfeinerungsschritte.</p>
             </div>
@@ -107,7 +77,6 @@
             <output id="generation-percent" aria-hidden="true">0 %</output>
           </div>
           <p id="photo-status" class="hint" role="status">Modellauflösung 120 × 120 px</p>
-          <p id="photo-prompt-note" class="hint" role="status" hidden></p>
           <p id="photo-error" class="error" role="alert" hidden></p>
         </form>
       </section>

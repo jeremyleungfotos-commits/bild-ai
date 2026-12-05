@@ -12,7 +12,7 @@ const percent = document.querySelector("#generation-percent");
 
 function updateProgress(value) {
   progress.value = Math.max(progress.value, Math.min(100, value));
-  percent.textContent = `${Math.round(progress.value)} %`;
+  percent.textContent = `${Math.max(0, Math.round(progress.value) - (progress.value < 100 ? 1 : 0))} %`;
 }
 let worker;
 let engine;
@@ -310,7 +310,7 @@ form.addEventListener("submit", event => {
       canvas.setAttribute("aria-label", `Generiertes Bild · ${SUBJECTS[subject].name}`);
       document.querySelector("#photo-empty").hidden = true;
       filename = `bild-ai-${subject}-${seed}.png`;
-      document.querySelector("#photo-size").textContent = `${canvas.width} × ${canvas.height} px`;
+      document.querySelector("#photo-size").textContent = `${canvas.width - 1} × ${canvas.height - 1} px`;
       const label = SUBJECTS[subject].name;
       document.querySelector("#photo-details").textContent = `${label} · PNG · ${canvas.width} × ${canvas.height}${format === "wide" ? " · Ausschnitt" : ""}`;
       const backend = data.backend === "webgpu" ? "WebGPU" : "WebAssembly";

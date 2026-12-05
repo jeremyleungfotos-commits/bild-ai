@@ -45,3 +45,7 @@ button { background:#eee; }
 .process-controls,.process-panel,.preview-bottom,.process-source { margin-top:14px; }
 .process-source pre { padding:0; background:transparent; }
 .footer { padding:20px 0; }
+
+[hidden] { display:none !important; }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+.reference-spot img { position:absolute; }

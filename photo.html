@@ -14,7 +14,7 @@
     .photo-preview .mat { padding: clamp(1rem, 4vw, 3rem); }
     .photo-preview { min-width: 0; }
   </style>
-  <script type="module" src="./photo.mjs?v=simple-controls"></script>
+  <script type="module" src="./photo.mjs?v=auto-seed"></script>
 </head>
 <body>
 <main class="frame">
@@ -37,13 +37,6 @@
               </select>
             </div>
           </fieldset>
-          <div class="setting" id="photo-seed-setting">
-            <label for="photo-seed" class="setting-label">Seed</label>
-            <div class="seed-row">
-              <input id="photo-seed" name="seed" type="number" min="0" max="4294967295" required>
-              <button id="photo-random" class="secondary" type="button">Würfeln</button>
-            </div>
-          </div>
           <div class="action">
             <button id="photo-generate" class="generate" type="submit">Bild erzeugen</button>
             <button id="photo-cancel" class="secondary" type="button" hidden>Abbrechen</button>
@@ -63,7 +56,6 @@
           <canvas id="photo-image" class="photo-canvas" width="120" height="120" role="img" hidden></canvas>
           <p id="photo-empty" class="paper-message"></p>
         </div>
-        <div class="process-controls"><button id="process-toggle" class="secondary" type="button" aria-expanded="true" aria-controls="process-panel">Prozess ausblenden</button></div>
         <div id="process-panel" class="process-panel">
           <h3>Qualitätsstufen</h3>
           <p id="process-description"></p>
@@ -77,9 +69,6 @@
         </div>
         <div class="preview-bottom">
           <span class="result-details" id="photo-details">PNG · 120 × 120 px</span>
-          <div class="photo-result-actions">
-            <button id="photo-download" class="secondary" type="button" disabled>Speichern</button>
-          </div>
         </div>
       </section>
     </div>

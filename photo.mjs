@@ -1,14 +1,11 @@
 import { LANDSCAPES, SUBJECTS, gradePixels } from "./photo-settings.mjs";
 
 const form = document.querySelector("#photo-form");
-const seedField = document.querySelector("#photo-seed");
-const random = document.querySelector("#photo-random");
 const generate = document.querySelector("#photo-generate");
 const cancel = document.querySelector("#photo-cancel");
 const canvas = document.querySelector("#photo-image");
 const status = document.querySelector("#photo-status");
 const error = document.querySelector("#photo-error");
-const download = document.querySelector("#photo-download");
 const progressPanel = document.querySelector("#photo-progress");
 const progress = document.querySelector("#generation-progress");
 const percent = document.querySelector("#generation-percent");
@@ -21,7 +18,6 @@ let worker;
 let engine;
 let filename;
 const workerSources = new Map();
-let showProcess = true;
 const live = document.querySelector("#photo-live");
 const code = document.querySelector("#process-code");
 const codeBlock = document.querySelector("#process-code-block");
@@ -45,8 +41,6 @@ function showCode(source, phase, label) {
   codeBlock.hidden = false;
   codePhase.textContent = label;
 }
-const processToggle = document.querySelector("#process-toggle");
-const processPanel = document.querySelector("#process-panel");
 const processFrames = document.querySelector("#process-frames");
 const processDescription = document.querySelector("#process-description");
 const references = document.querySelector("#process-references");
@@ -65,7 +59,7 @@ function showReferenceFrame() {
 
 function showReferences() {
   clearInterval(referenceTimer);
-  references.hidden = !showProcess || !reference;
+  references.hidden = !reference;
   if (references.hidden) return;
   const { subject, model } = reference;
   const asset = model === "cat" || model === "dog" ? `${model}-specialist` : subject;
@@ -84,13 +78,6 @@ function showReferences() {
     }, 260);
   }
 }
-processToggle.addEventListener("click", () => {
-  showProcess = !showProcess;
-  processPanel.hidden = !showProcess;
-  showReferences();
-  processToggle.setAttribute("aria-expanded", String(showProcess));
-  processToggle.textContent = showProcess ? "Prozess ausblenden" : "Prozess anzeigen";
-});
 function addProcessFrame(data) {
   if (data.leading !== false) {
     live.getContext("2d").putImageData(new ImageData(data.pixels, 120, 120), 0, 0);
@@ -183,10 +170,7 @@ function setBusy(busy) {
   }
   generate.disabled = busy || !supported();
   document.querySelector("#photo-settings").disabled = busy;
-  seedField.disabled = busy;
-  random.disabled = busy;
   cancel.hidden = !busy;
-  download.disabled = busy || !filename;
 }
 function showError(message) {
   error.textContent = message;
@@ -205,11 +189,6 @@ if (!supported()) {
   showError("Öffne das Fotostudio über einen Webserver in einem aktuellen Browser mit WebAssembly.");
 }
 
-function chooseRandomSeed() {
-  seedField.value = crypto.getRandomValues(new Uint32Array(1))[0];
-}
-chooseRandomSeed();
-random.addEventListener("click", chooseRandomSeed);
 cancel.addEventListener("click", () => {
   resetWorker();
   setBusy(false);
@@ -232,7 +211,7 @@ form.addEventListener("submit", event => {
     showError("Wähle für dieses Motiv eine Stufe von «Sehr schwach» bis «Extrem hoch».");
     return;
   }
-  const seed = Number(values.get("seed"));
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
   const modelSubject = subject === "landscape" ? LANDSCAPES[seed % LANDSCAPES.length] : subject;
   progress.value = 0;
   updateProgress(0);
@@ -331,7 +310,6 @@ form.addEventListener("submit", event => {
       canvas.setAttribute("aria-label", `Generiertes Bild · ${SUBJECTS[subject].name}`);
       document.querySelector("#photo-empty").hidden = true;
       filename = `bild-ai-${subject}-${seed}.png`;
-      download.disabled = false;
       document.querySelector("#photo-size").textContent = `${canvas.width} × ${canvas.height} px`;
       const label = SUBJECTS[subject].name;
       document.querySelector("#photo-details").textContent = `${label} · PNG · ${canvas.width} × ${canvas.height}${format === "wide" ? " · Ausschnitt" : ""}`;
@@ -357,11 +335,3 @@ form.addEventListener("submit", event => {
     showError("Die lokale Browser-Laufzeit konnte nicht gestartet werden.");
   }
 });
-download.addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.href = canvas.toDataURL("image/png");
-  link.download = filename;
-  link.click();
-});
-
-

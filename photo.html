@@ -15,7 +15,7 @@
     .photo-preview .mat { padding: clamp(1rem, 4vw, 3rem); }
     .photo-preview { min-width: 0; }
   </style>
-  <script type="module" src="./photo.mjs?v=jeremy"></script>
+  <script type="module" src="./photo.mjs?v=simple-controls"></script>
 </head>
 <body>
   <header class="topbar"><div class="frame topbar-inner">
@@ -41,24 +41,6 @@
                 <option value="car">Auto</option>
                 <option value="landscape">Landschaft</option>
               </select>
-            </div>
-            <div class="setting">
-              <label for="photo-quality" class="setting-label">Bildqualität</label>
-              <select id="photo-quality" name="mode" aria-describedby="photo-quality-help">
-                <option value="very-low">Sehr grob</option>
-                <option value="low">Grob</option>
-                <option value="balanced">Mittel</option>
-                <option value="high">Gut</option>
-                <option value="extreme" selected>Sehr gut</option>
-                <option value="portrait">Porträtmodell · Katze oder Hund</option>
-              </select>
-              <p class="hint" id="photo-quality-help">Bei Porträts bestimmt die Stufe die Bilddetails, bei Szenen die Anzahl Verfeinerungsschritte.</p>
-            </div>
-            <div class="setting photo-settings-grid">
-              <div><label for="photo-format" class="setting-label">Format</label>
-                <select id="photo-format" name="format"><option value="square">Quadratisch</option><option value="wide">Breitbild</option></select></div>
-              <div id="photo-tone-setting"><label for="photo-tone" class="setting-label">Farbton</label>
-                <select id="photo-tone" name="tone"><option value="natural">Natürlich</option><option value="warm">Warm</option><option value="cool">Kühl</option><option value="mono">Schwarz-Weiss</option></select></div>
             </div>
           </fieldset>
           <div class="setting" id="photo-seed-setting">
@@ -102,7 +84,6 @@
         <div class="preview-bottom">
           <span class="result-details" id="photo-details">PNG · 120 × 120 px</span>
           <div class="photo-result-actions">
-            <button id="photo-upscale" class="secondary" type="button" disabled>Auf 720p hochskalieren</button>
             <button id="photo-download" class="secondary" type="button" disabled>Speichern</button>
           </div>
         </div>

@@ -9,7 +9,6 @@ const canvas = document.querySelector("#photo-image");
 const status = document.querySelector("#photo-status");
 const error = document.querySelector("#photo-error");
 const download = document.querySelector("#photo-download");
-const upscale = document.querySelector("#photo-upscale");
 const progressPanel = document.querySelector("#photo-progress");
 const progress = document.querySelector("#generation-progress");
 const percent = document.querySelector("#generation-percent");
@@ -21,7 +20,6 @@ function updateProgress(value) {
 let worker;
 let engine;
 let filename;
-let finishedImage;
 const workerSources = new Map();
 let showProcess = true;
 const live = document.querySelector("#photo-live");
@@ -189,7 +187,6 @@ function setBusy(busy) {
   random.disabled = busy;
   cancel.hidden = !busy;
   download.disabled = busy || !filename;
-  upscale.disabled = busy || !finishedImage || canvas.height >= 720;
 }
 function showError(message) {
   error.textContent = message;
@@ -226,9 +223,9 @@ form.addEventListener("submit", event => {
   if (generate.disabled) return;
   const values = new FormData(form);
   const subject = values.get("subject");
-  const tone = values.get("tone");
-  const format = values.get("format");
-  const mode = values.get("mode");
+  const tone = "natural";
+  const format = "square";
+  const mode = "extreme";
   const isAnimal = subject === "cat" || subject === "dog";
   const selectedEngine = isAnimal ? (mode === "portrait" ? "portrait" : subject) : "scenes";
   if (mode === "portrait" && subject !== "cat" && subject !== "dog") {
@@ -335,10 +332,8 @@ form.addEventListener("submit", event => {
       document.querySelector("#photo-empty").hidden = true;
       filename = `bild-ai-${subject}-${seed}.png`;
       download.disabled = false;
-      upscale.disabled = false;
       document.querySelector("#photo-size").textContent = `${canvas.width} × ${canvas.height} px`;
       const label = SUBJECTS[subject].name;
-      finishedImage = { original, format, label };
       document.querySelector("#photo-details").textContent = `${label} · PNG · ${canvas.width} × ${canvas.height}${format === "wide" ? " · Ausschnitt" : ""}`;
       const backend = data.backend === "webgpu" ? "WebGPU" : "WebAssembly";
       const effort = data.steps ? `${data.steps} Schritte · ` : "";
@@ -362,26 +357,6 @@ form.addEventListener("submit", event => {
     showError("Die lokale Browser-Laufzeit konnte nicht gestartet werden.");
   }
 });
-upscale.addEventListener("click", () => {
-  if (!finishedImage || upscale.disabled) return;
-  const { original, format, label } = finishedImage;
-  const width = format === "wide" ? 1280 : 720;
-  const height = 720;
-  const cropHeight = original.width * height / width;
-  const firstRow = (original.height - cropHeight) / 2;
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d");
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
-  context.drawImage(original, 0, firstRow, original.width, cropHeight, 0, 0, width, height);
-  filename = filename.replace(/\.png$/, "-720p.png");
-  upscale.disabled = true;
-  document.querySelector("#photo-size").textContent = `${width} × ${height} px`;
-  document.querySelector("#photo-details").textContent = `${label} · PNG · ${width} × ${height} · hochskaliert`;
-  status.textContent = "Bild auf 720p hochskaliert.";
-});
-
 download.addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");

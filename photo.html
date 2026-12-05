@@ -14,7 +14,7 @@
     .photo-preview .mat { padding: clamp(1rem, 4vw, 3rem); }
     .photo-preview { min-width: 0; }
   </style>
-  <script type="module" src="./photo.mjs?v=attempt-errors"></script>
+  <script type="module" src="./photo.mjs?v=single-preview"></script>
 </head>
 <body>
 <main class="frame">
@@ -57,9 +57,7 @@
           <p id="photo-empty" class="paper-message"></p>
         </div>
         <div id="process-panel" class="process-panel">
-          <h3>Qualitätsstufen</h3>
           <p id="process-description"></p>
-          <div id="process-frames" class="process-frames"></div>
           <figure id="process-references" class="process-references" hidden>
             <h3>Referenzvorschau</h3>
             <div class="reference-spot"><img id="reference-grid" width="504" height="168" alt=""></div>

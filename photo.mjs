@@ -41,7 +41,6 @@ function showCode(source, phase, label) {
   codeBlock.hidden = false;
   codePhase.textContent = label;
 }
-const processFrames = document.querySelector("#process-frames");
 const processDescription = document.querySelector("#process-description");
 const references = document.querySelector("#process-references");
 const referenceImage = document.querySelector("#reference-grid");
@@ -86,22 +85,8 @@ function addProcessFrame(data) {
     canvas.hidden = true;
     document.querySelector("#photo-empty").hidden = true;
   }
-  if ([4, 8, 16, 32, 64].includes(data.progressStep)) {
-    recordFrame(data.pixels, `Nach ${data.progressStep} Schritten`);
-  }
 }
 
-function recordFrame(pixels, label) {
-  const figure = document.createElement("figure");
-  const image = document.createElement("canvas");
-  image.width = image.height = 120;
-  image.getContext("2d").putImageData(new ImageData(pixels, 120, 120), 0, 0);
-  const caption = document.createElement("figcaption");
-  caption.textContent = label;
-  figure.append(image, caption);
-  processFrames.replaceChildren(figure);
-}
-const detailLabels = { 24: "Sehr grob", 40: "Grob", 64: "Mittel", 96: "Gut", 120: "Sehr gut" };
 const portraitDetails = { "very-low": 24, low: 40, balanced: 64, high: 96, extreme: 120, portrait: 120 };
 
 async function revealPortrait(pixels, detail, active) {
@@ -155,9 +140,6 @@ async function revealPortrait(pixels, detail, active) {
     view.drawImage(coarse, 0, 0, 120, 120);
     updateProgress(82 + 17 * (index + 1) / (blocks.length - 1));
     displayStage(`Bild wird schärfer · ${resolution} × ${resolution}`);
-    if (detailLabels[resolution]) {
-      recordFrame(view.getImageData(0, 0, 120, 120).data, `${detailLabels[resolution]} · ${resolution} × ${resolution}`);
-    }
     await new Promise(resolve => setTimeout(resolve, 260));
   }
   return active();
@@ -232,7 +214,6 @@ form.addEventListener("submit", event => {
   updateProgress(0);
   progressPanel.hidden = false;
   showError("");
-  processFrames.replaceChildren();
   reference = { subject: modelSubject, model: selectedEngine };
   referenceIndex = 0;
   showReferences();

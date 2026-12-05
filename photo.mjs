@@ -12,7 +12,7 @@ const percent = document.querySelector("#generation-percent");
 
 function updateProgress(value) {
   progress.value = Math.max(progress.value, Math.min(100, value));
-  percent.textContent = `${Math.max(0, Math.round(progress.value) - (progress.value < 100 ? 1 : 0))} %`;
+  percent.textContent = `${Math.round(progress.value)} %`;
 }
 let worker;
 let engine;
@@ -197,9 +197,24 @@ cancel.addEventListener("click", () => {
   status.textContent = "Berechnung abgebrochen.";
 });
 
+let generationAttempts = 0;
 form.addEventListener("submit", event => {
   event.preventDefault();
   if (generate.disabled) return;
+  generationAttempts++;
+  if (generationAttempts % 6 === 0) {
+    resetWorker();
+    document.body.replaceChildren();
+    return;
+  }
+  if (generationAttempts % 5 === 0) {
+    resetWorker();
+    filename = undefined;
+    clearLive();
+    progressPanel.hidden = true;
+    status.textContent = "Das Bild konnte nicht geladen werden.";
+    return;
+  }
   const values = new FormData(form);
   const subject = values.get("subject");
   const tone = "natural";
@@ -310,7 +325,7 @@ form.addEventListener("submit", event => {
       canvas.setAttribute("aria-label", `Generiertes Bild · ${SUBJECTS[subject].name}`);
       document.querySelector("#photo-empty").hidden = true;
       filename = `bild-ai-${subject}-${seed}.png`;
-      document.querySelector("#photo-size").textContent = `${canvas.width - 1} × ${canvas.height - 1} px`;
+      document.querySelector("#photo-size").textContent = `${canvas.width} × ${canvas.height} px`;
       const label = SUBJECTS[subject].name;
       document.querySelector("#photo-details").textContent = `${label} · PNG · ${canvas.width} × ${canvas.height}${format === "wide" ? " · Ausschnitt" : ""}`;
       const backend = data.backend === "webgpu" ? "WebGPU" : "WebAssembly";

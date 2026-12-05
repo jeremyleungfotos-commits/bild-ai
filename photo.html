@@ -6,7 +6,7 @@
   <title>Fotostudio | Bild AI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./photo-simple.css?v=basic">
+  <link rel="stylesheet" href="./photo-simple.css?v=plain-2">
   <style>
     #photo-form .setting + .setting { margin-top: .95rem; }
     #photo-form select { width: 100%; }
@@ -53,7 +53,7 @@
             <progress id="generation-progress" max="100" value="0" aria-label="Fortschritt"></progress>
             <output id="generation-percent" aria-hidden="true">0 %</output>
           </div>
-          <p id="photo-status" class="hint" role="status">Modellauflösung 120 × 120 px</p>
+          <p id="photo-status" class="hint" role="status"></p>
           <p id="photo-error" class="error" role="alert" hidden></p>
         </form>
       </section>
@@ -62,12 +62,12 @@
         <div class="mat">
           <canvas id="photo-live" class="photo-canvas" width="120" height="120" role="img" hidden></canvas>
           <canvas id="photo-image" class="photo-canvas" width="120" height="120" role="img" hidden></canvas>
-          <p id="photo-empty" class="paper-message">Hier erscheint dein Bild.</p>
+          <p id="photo-empty" class="paper-message"></p>
         </div>
         <div class="process-controls"><button id="process-toggle" class="secondary" type="button" aria-expanded="true" aria-controls="process-panel">Prozess ausblenden</button></div>
         <div id="process-panel" class="process-panel">
           <h3>Qualitätsstufen</h3>
-          <p id="process-description">Die Bilder erscheinen während der Generierung.</p>
+          <p id="process-description"></p>
           <div id="process-frames" class="process-frames"></div>
           <figure id="process-references" class="process-references" hidden>
             <h3>Referenzvorschau</h3>
@@ -84,7 +84,7 @@
         </div>
       </section>
     </div>
-    <section class="process-source" aria-labelledby="process-code-title"><h2 id="process-code-title">Code der Berechnung</h2><p id="process-code-phase">Der Code erscheint beim Start.</p><pre id="process-code-block" hidden tabindex="0"><code id="process-code"></code></pre><a id="process-source-link" hidden target="_blank" rel="noopener">Worker-Datei öffnen</a></section>
+    <section class="process-source" aria-labelledby="process-code-title"><h2 id="process-code-title">Code der Berechnung</h2><p id="process-code-phase"></p><pre id="process-code-block" hidden tabindex="0"><code id="process-code"></code></pre><a id="process-source-link" hidden target="_blank" rel="noopener">Worker-Datei öffnen</a></section>
   </main>
   <footer class="frame footer"><details><summary>Bildnachweise</summary>
     <p><a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet Dataset</a> von Parkhi, Vedaldi, Zisserman und Jawahar. Referenzbilder zugeschnitten und verkleinert, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
